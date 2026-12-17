@@ -11,49 +11,67 @@
     padding: 0;
     width: 100%;
     height: 100%;
-    background: #0a0e14;
+    background: #111111;
     overflow: hidden;
   }
 
   body {
     display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
     font-family: 'Rajdhani', 'Segoe UI', sans-serif;
     color: #e2e8f0;
   }
 
+  /* Row holds time + date inline; JS scales this down as one unit if it
+     ever overflows the container width, so sizing stays safe regardless
+     of how wide/tall the WebEmbed widget actually is. */
+  #row {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4em;
+    white-space: nowrap;
+    transform-origin: center center;
+  }
+
+  /* Glow technique: text-shadow at full-opacity using the element's own
+     color (currentColor), blur 12px, no offset — same recipe as the
+     Label's Effects panel (X 0 / Y 0 / Blur 12 / Color = font color @ 100%). */
+  #time, #date {
+    text-shadow: 0 0 12px currentColor;
+  }
+
   #time {
-    font-size: 15vw;
+    font-size: 62vh;
     font-weight: 700;
     letter-spacing: 0.08em;
     color: #5eead4;
-    text-shadow: 0 0 18px rgba(94,234,212,0.35);
     font-variant-numeric: tabular-nums;
     line-height: 1;
+	padding-left: 5%;
+	padding-right: 5%;
   }
 
   #date {
-    margin-top: 0.4em;
-    font-size: 3.2vw;
-    font-weight: 600;
-    letter-spacing: 0.25em;
+	align-self: center;
+    font-size: 30vh;
+    font-weight: 700;
+    letter-spacing: 0.08em;
     color: #94a3b8;
     text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    line-height: 1;
   }
 
   #dot {
-    width: 0.8vw;
-    height: 0.8vw;
-    min-width: 6px;
-    min-height: 6px;
+    width: 0.35em;
+    height: 0.35em;
     border-radius: 50%;
     background: #5eead4;
     box-shadow: 0 0 6px #5eead4;
     display: inline-block;
-    margin-right: 0.6em;
-    vertical-align: middle;
+    margin-right: 0.4em;
     animation: pulse 2s ease-in-out infinite;
   }
 
@@ -64,22 +82,36 @@
 </style>
 </head>
 <body>
-  <div id="time">00:00:00</div>
-  <div id="date"><span id="dot"></span><span id="date-text">—</span></div>
+  <div id="row">
+    <div id="date"><span id="dot"></span><span id="date-text">—</span></div>
+	<div id="time">00:00:00</div>
+  </div>
 
   <script>
+    const row = document.getElementById('row');
     const timeEl = document.getElementById('time');
     const dateEl = document.getElementById('date-text');
     const pad = n => n.toString().padStart(2, '0');
     const days = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
     const months = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
 
-    function tick() {
-      const d = new Date();
-      timeEl.textContent = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
-      dateEl.textContent = days[d.getDay()] + ' ' + d.getDate() + ' ' + months[d.getMonth()] + ' ' + d.getFullYear();
+    function fitRow() {
+      row.style.transform = 'scale(1)';
+      const available = document.body.clientWidth;
+      const needed = row.scrollWidth;
+      if (needed > available) {
+        row.style.transform = 'scale(' + (available / needed * 0.97) + ')';
+      }
     }
 
+    function tick() {
+      const d = new Date();
+      dateEl.textContent = days[d.getDay()] + ' ' + d.getDate() + ' ' + months[d.getMonth()] + ' ' + d.getFullYear();
+	  timeEl.textContent = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+      fitRow();
+    }
+
+    window.addEventListener('resize', fitRow);
     tick();
     setInterval(tick, 1000);
   </script>
